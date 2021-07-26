@@ -1,0 +1,3 @@
+#!/bin/bash
+TESTS="mediatest compilertest"
+python3 -m unittest $TESTS

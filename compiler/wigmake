@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+
+import sys, os, argparse
+from compiler import Compiler
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-c", "--cartridge", default="_cartridge.lua", help="Main cartridge source file (default: _cartridge.lua)")
+parser.add_argument("-o", "--output", help="Output GWC file name (default: <source directory>.gwc)")
+parser.add_argument("-b", "--with-buildnr", action="store_true", help="Append build number to output GWC file (if -o is not set)")
+parser.add_argument("sourcedir", nargs="?", default=["."])
+opts = parser.parse_args()
+
+try:
+    comp = Compiler(opts.sourcedir, opts.cartridge)
+    comp.compile()
+    gwc = comp.write()
+
+    out = opts.output
+    if not out:
+        out = os.path.basename(os.path.realpath(opts.sourcedir))
+        if opts.with_buildnr:
+            out = out + "-" + str(comp.buildnr)
+        out = out + ".gwc"
+    with open(out, "wb") as f:
+        print("Creating %s" % out)
+        f.write(gwc)
+except ArithmeticError as e:
+    print(e)
