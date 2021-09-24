@@ -8,11 +8,12 @@ parser.add_argument("-l", "--library", nargs="*", help="Additional directories w
 parser.add_argument("-g", "--gwc", help="GWC file (default: <mainfile directory>.gwc)")
 parser.add_argument("-o", "--obfuscate", help="String obfuscation key. If not set, no obfuscation is made")
 parser.add_argument("-b", "--with-buildnr", action="store_true", help="Append build number to GWC filename")
+parser.add_argument("-d", "--luac-path", help="Path to luac. If not set, it is assumed luac is available in $PATH.")
 parser.add_argument("mainfile", nargs=1)
 opts = parser.parse_args()
 
 try:
-    comp = Compiler(opts.mainfile, opts.library, opts.obfuscate)
+    comp = Compiler(opts.mainfile, opts.library, opts.obfuscate, opts.luac_path)
     comp.compile()
     output = comp.write()
 

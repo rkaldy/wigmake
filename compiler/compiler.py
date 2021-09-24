@@ -6,7 +6,7 @@ from struct import pack
 
 class Compiler:
 
-    def __init__(self, mainfile, libdirs = [], obfKey = None):
+    def __init__(self, mainfile, libdirs = [], obfKey = None, luac_path = None):
         self.mainfile = mainfile
         self.maindir = os.path.dirname(mainfile)
         self.sysdir = os.path.dirname(__file__)
@@ -16,6 +16,7 @@ class Compiler:
         except FileExistsError:
             pass
         self.packagePath = 'package.path=package.path..";' + os.path.join(self.sysdir, "?.lua") + '"'
+        self.luacPath = luac_path or "luac"
 
         if obfKey != None:
             self.obfuscate(obfKey)
@@ -53,7 +54,7 @@ class Compiler:
 
 
     def compile(self):
-        self.code = subprocess.check_output(["luac", "-o", "-"] + self.sources)
+        self.code = subprocess.check_output([self.luacPath, "-o", "-"] + self.sources)
 
 
     def obfuscate(self, obfKey):
