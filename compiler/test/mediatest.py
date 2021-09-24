@@ -4,8 +4,8 @@ from struct import unpack
 class MediaTest(testbase.TestCase):
 
     def testMedia(self):
-        cartridge = self.compile("testMedia/cartridge.lua")
-        mediaSet = media.MediaSet("testMedia", self.cartridge)
+        cartridge = self.compile("lua/testMedia/cartridge.lua")
+        mediaSet = media.MediaSet("lua/testMedia", self.cartridge)
         ms = mediaSet.media
         self.assertEqual(len(ms), 2)
         self.assertEqual(ms[1].type, 2)
@@ -14,16 +14,16 @@ class MediaTest(testbase.TestCase):
         self.assertEqual(ms[2].data, b"Ahoj\n")
 
     def testInvalidFile(self):
-        cartridge = self.compile("testMedia/cartridge2.lua")
+        cartridge = self.compile("lua/testMedia/cartridge2.lua")
         try:
-            mediaSet = media.MediaSet("testMedia", self.cartridge)
+            mediaSet = media.MediaSet("lua/testMedia", self.cartridge)
             self.fail("Should throw Exception")
         except Exception:
             pass
 
     def testWrite(self):
-        cartridge = self.compile("testMedia/cartridge.lua")
-        mediaSet = media.MediaSet("testMedia", self.cartridge)
+        cartridge = self.compile("lua/testMedia/cartridge.lua")
+        mediaSet = media.MediaSet("lua/testMedia", self.cartridge)
         out = bytearray(7)
         mediaSet.writeMediaTable(out)
         mediaSet.write(out)

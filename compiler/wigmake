@@ -4,25 +4,25 @@ import sys, os, argparse
 from compiler import Compiler
 
 parser = argparse.ArgumentParser()
-parser.add_argument("-c", "--cartridge", default="_cartridge.lua", help="Main cartridge source file (default: _cartridge.lua)")
-parser.add_argument("-o", "--output", help="Output GWC file name (default: <source directory>.gwc)")
-parser.add_argument("-b", "--with-buildnr", action="store_true", help="Append build number to output GWC file (if -o is not set)")
-parser.add_argument("sourcedir", nargs="?", default=["."])
+parser.add_argument("-l", "--library", nargs="*", help="Additional directories with lua files necessary to build the cartridge")
+parser.add_argument("-g", "--gwc", help="GWC file (default: <mainfile directory>.gwc)")
+parser.add_argument("-o", "--obfuscate", help="String obfuscation key. If not set, no obfuscation is made")
+parser.add_argument("-b", "--with-buildnr", action="store_true", help="Append build number to GWC filename")
+parser.add_argument("mainfile", nargs=1)
 opts = parser.parse_args()
 
 try:
-    comp = Compiler(opts.sourcedir, opts.cartridge)
+    comp = Compiler(opts.mainfile, opts.library, opts.obfuscate)
     comp.compile()
-    gwc = comp.write()
+    output = comp.write()
 
-    out = opts.output
-    if not out:
-        out = os.path.basename(os.path.realpath(opts.sourcedir))
-        if opts.with_buildnr:
-            out = out + "-" + str(comp.buildnr)
-        out = out + ".gwc"
-    with open(out, "wb") as f:
-        print("Creating %s" % out)
-        f.write(gwc)
-except ArithmeticError as e:
+    gwc = opts.gwc
+    if not gwc:
+        gwc = s.path.basename(os.path.realpath(opts.mainfile)) + ".gwc"
+    if opts.with_buildnr:
+        gwc = os.path.basename(gwc) + "-" + str(comp.buildnr) + ".gwc"
+    with open(gwc, "wb") as f:
+        print("Creating %s" % gwc)
+        f.write(output)
+except Exception as e:
     print(e)

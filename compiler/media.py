@@ -11,14 +11,15 @@ class Media:
         if len(ress) != 1:
             raise Exception("Invalid number of media resources: %i" % len(ress))
         res = ress[1]
+        filename = os.path.join(dir, res.Filename)
         try:
             self.type = MediaTypes[res.Type]
-            with open(os.path.join(dir, res.Filename), "rb") as f:
+            with open(filename, "rb") as f:
                 self.data = f.read()
         except KeyError:
             raise Exception("Unknown media type: %s" % res.Type)
         except FileNotFoundError:
-            raise Exception("Media file not found: %s" % res.Filename)
+            raise Exception("Media file not found: %s" % filename)
 
     def write(self, out):
         out.extend(pack("<bii", 1, self.type, len(self.data)))

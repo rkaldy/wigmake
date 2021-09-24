@@ -4,34 +4,35 @@ from compiler import Compiler
 
 class CompilerTest(testbase.TestCase):
 
-    def testInit(self):
-        comp = Compiler("testInit", "main.lua")
-        self.assertEqual(len(comp.cartridge.AllZObjects), 4)
-        self.assertEqual(comp.mediaSet.size(), 2)
+    def testCompile(self):
+        comp = Compiler("lua/init.lua")
+        self.assertEqual(len(comp.cartridge.AllZObjects), 2)
+        self.assertEqual(comp.cartridge.item.func(), 1896)
+
+    def testLibraries(self):
+        comp = Compiler("lua/lib.lua", ["lua/testLib1", "lua/testLib2"])
+        self.assertEqual(comp.cartridge.str, "Hello world")
+
+    def testObfuscate(self):
+        comp = Compiler("lua/obfuscate.lua", ["../.."], "obfkey")
+        self.assertEqual(comp.lua.globals().WP.PK, "obfkey")
+        self.assertEqual(comp.cartridge.str, "příliš žluťoučký kůň")
 
     def testBuildNr(self):
         try:
-            os.remove("testInit/_buildnr")
+            os.remove("lua/_buildnr")
         except FileNotFoundError:
             pass
-        comp = Compiler("testInit", "main.lua")
+        comp = Compiler("lua/init.lua")
         comp.loadBuildNr()
         self.assertEqual(comp.buildnr, 1)
         comp.storeBuildNr()
         comp.loadBuildNr()
         self.assertEqual(comp.buildnr, 2)
+        os.remove("lua/_buildnr")
 
-    def testCompile(self):
-        comp = Compiler("testCompile", "main.lua")
-        comp.compile()
-        with open("cartridge.luac", "wb") as f:
-            f.write(comp.code)
-        output = subprocess.check_output(["lua", "cartridge.luac"])
-        self.assertEqual(output, b"ZMedia\n")
-        os.remove("cartridge.luac")
-
-    def testCompile(self):
-        comp = Compiler("testCompile", "main.lua")
+    def testWrite(self):
+        comp = Compiler("lua/testWrite/main.lua")
         comp.compile()
         gwc = comp.write()
 
@@ -43,7 +44,7 @@ class CompilerTest(testbase.TestCase):
         code = gwc[pos+4:pos+4+ln]
         with open("cartridge.luac", "wb") as f:
             f.write(comp.code)
-        output = subprocess.check_output(["lua", "cartridge.luac"])
+        output = subprocess.check_output(["lua", "-e", comp.packagePath + '; require("WIGInternal")', "cartridge.luac"])
         self.assertEqual(output, b"ZMedia\n")
         os.remove("cartridge.luac")
         
@@ -53,4 +54,3 @@ class CompilerTest(testbase.TestCase):
         self.assertEqual(unpack("<i", gwc[pos+1:pos+5])[0], 2)
         ln = unpack("<i", gwc[pos+5:pos+9])[0]
         self.assertEqual(gwc[pos+9:pos+9+ln], b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00\x00\x00\x0d\x49\x48\x44\x52\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90\x77\x53\xde\x00\x00\x00\x0f\x49\x44\x41\x54\x08\x1d\x01\x04\x00\xfb\xff\x00\xff\xff\xff\x05\xfe\x02\xfe\x03\x7d\x19\xc6\x00\x00\x00\x00\x49\x45\x4e\x44\xae\x42\x60\x82")
-

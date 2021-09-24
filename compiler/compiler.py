@@ -6,22 +6,37 @@ from struct import pack
 
 class Compiler:
 
-    def __init__(self, dir, cartFile):
-        self.dir = dir
+    def __init__(self, mainfile, libdirs = [], obfKey = None):
+        self.mainfile = mainfile
+        self.maindir = os.path.dirname(mainfile)
+        self.sysdir = os.path.dirname(__file__)
+        self.tmpdir = "/tmp/wigmake"
+        try:
+            os.mkdir(self.tmpdir)
+        except FileExistsError:
+            pass
+        self.packagePath = 'package.path=package.path..";' + os.path.join(self.sysdir, "?.lua") + '"'
+
+        if obfKey != None:
+            self.obfuscate(obfKey)
+        
         self.lua = lupa.LuaRuntime()
-        self.lua.execute('package.path=package.path..";' + os.path.dirname(__file__) + '/?.lua"')
-        self.execLua(os.path.dirname(__file__), "WIGInternal.lua")
+        self.lua.execute(self.packagePath)
+        self.execLua(self.sysdir, "WIGInternal.lua")
         self.lua.execute('require("Wherigo")')
-        self.sources = []
-        for f in os.listdir(dir):
-            if f.endswith(".lua") and f != cartFile:
-                self.sources.append(os.path.join(dir, f))
-                self.execLua(dir, f)
-        self.sources.append(os.path.join(dir, cartFile))
-        self.cartridge = self.execLua(dir, cartFile)
+
+        self.sources = [os.path.join(self.sysdir, "req.lua")]
+        for libdir in libdirs:
+            for f in os.listdir(libdir):
+                if f.endswith(".lua") and os.path.realpath(os.path.join(libdir, f)) != os.path.realpath(mainfile):
+                    self.sources.append(os.path.join(libdir, f))
+                    self.execLua(libdir, f)
+
+        self.sources.append(self.mainfile)
+        self.cartridge = self.execLua("", self.mainfile)
         if not self.cartridge:
-            raise Exception("Lua scripts in %s don't return any object" % dir)
-        self.mediaSet = media.MediaSet(dir, self.cartridge)
+            raise Exception("The main file %s must return an object of type Cartridge" % self.mainfile)
+        self.mediaSet = media.MediaSet(self.maindir, self.cartridge)
 
 
     def execLua(self, dir, filename):
@@ -38,18 +53,52 @@ class Compiler:
 
 
     def compile(self):
-        self.code = subprocess.check_output(["luac", "-o", "-", os.path.dirname(__file__) + "/req.lua"] + self.sources)
+        self.code = subprocess.check_output(["luac", "-o", "-"] + self.sources)
 
+
+    def obfuscate(self, obfKey):
+        source = open(self.mainfile, "r")
+        self.mainfile = os.path.join(self.tmpdir, os.path.basename(self.mainfile))
+        target = open(self.mainfile, "w")
+        data = source.read()
+        target.write('WP.PK = "%s"\n' % obfKey)
+
+        i = 0
+        while i < len(data):
+            if i < len(data)-3 and data[i] == "P" and data[i+1] == "(" and data[i+2] == '"':
+                target.write('WP.dec("')
+                i += 3
+                j = 0
+                while data[i] != '"':
+                    c = ord(data[i])
+                    if c >= 32  and c <= 126:
+                        e = ord(obfKey[j % len(obfKey)]) 
+                        d = (c - 32 + e) % 95 + 32
+                        if d == ord('"') or d == ord('\\') or d == ord('&') or d == ord('<') or d == ord('>'):
+                            target.write("\\%03d" % d)
+                        else:
+                            target.write(chr(d))
+                        j += 1
+                    else:
+                        target.write(chr(c))
+                    i += 1
+                target.write('"')
+                i += 1
+            else:
+                target.write(data[i])
+                i += 1
+        source.close()
+        target.close()
 
     def loadBuildNr(self):
         try:
-            with open(os.path.join(self.dir, "_buildnr"), "r") as f:
+            with open(os.path.join(self.maindir, "_buildnr"), "r") as f:
                 self.buildnr = int(f.read()) + 1
         except FileNotFoundError:
             self.buildnr = 1
 
     def storeBuildNr(self):
-        with open(os.path.join(self.dir, "_buildnr"), "w") as f:
+        with open(os.path.join(self.maindir, "_buildnr"), "w") as f:
             f.write(str(self.buildnr))
 
 
