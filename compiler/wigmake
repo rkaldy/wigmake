@@ -4,26 +4,30 @@ import sys, os, argparse
 from compiler import Compiler
 
 parser = argparse.ArgumentParser()
-parser.add_argument("-l", "--library", nargs="*", help="Additional directories with lua files necessary to build the cartridge")
+parser.add_argument("-l", "--library", nargs="*", default=[], help="Additional directories with lua files necessary to build the cartridge")
 parser.add_argument("-g", "--gwc", help="GWC file (default: <mainfile directory>.gwc)")
 parser.add_argument("-o", "--obfuscate", help="String obfuscation key. If not set, no obfuscation is made")
 parser.add_argument("-b", "--with-buildnr", action="store_true", help="Append build number to GWC filename")
-parser.add_argument("-d", "--luac-path", help="Path to luac. If not set, it is assumed luac is available in $PATH.")
+parser.add_argument("-d", "--luac-path", help="Path to luac. If not set, it is assumed luac is available in $PATH")
+parser.add_argument("-v", "--verbose", action="store_true", help="Show more output")
 parser.add_argument("mainfile", nargs=1)
 opts = parser.parse_args()
 
 try:
-    comp = Compiler(opts.mainfile, opts.library, opts.obfuscate, opts.luac_path)
+    comp = Compiler(opts.mainfile, opts.library, opts.obfuscate, opts.luac_path, opts.verbose)
     comp.compile()
     output = comp.write()
 
     gwc = opts.gwc
     if not gwc:
-        gwc = s.path.basename(os.path.realpath(opts.mainfile)) + ".gwc"
+        gwc = os.path.splitext(opts.mainfile[0])[0] + ".gwc"
     if opts.with_buildnr:
-        gwc = os.path.basename(gwc) + "-" + str(comp.buildnr) + ".gwc"
+        gwc = os.path.splitext(gwc)[0] + "-" + str(comp.buildnr) + ".gwc"
     with open(gwc, "wb") as f:
         print("Creating %s" % gwc)
         f.write(output)
 except Exception as e:
-    print(e)
+    if opts.verbose:
+        raise e
+    else:
+        print(e)

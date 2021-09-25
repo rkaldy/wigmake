@@ -6,10 +6,10 @@ from struct import pack
 
 class Compiler:
 
-    def __init__(self, mainfile, libdirs = [], obfKey = None, luac_path = None):
-        self.mainfile = mainfile
-        self.maindir = os.path.dirname(mainfile)
-        self.sysdir = os.path.dirname(__file__)
+    def __init__(self, mainfile, libdirs = [], obfKey = None, luac_path = None, verbose = False):
+        self.mainfile = mainfile[0]
+        self.maindir = os.path.dirname(mainfile[0])
+        self.sysdir = os.path.dirname(os.path.realpath(__file__))
         self.tmpdir = "/tmp/wigmake"
         try:
             os.mkdir(self.tmpdir)
@@ -17,6 +17,7 @@ class Compiler:
             pass
         self.packagePath = 'package.path=package.path..";' + os.path.join(self.sysdir, "?.lua") + '"'
         self.luacPath = luac_path or "luac"
+        self.verbose = verbose
 
         if obfKey != None:
             self.obfuscate(obfKey)
@@ -26,10 +27,10 @@ class Compiler:
         self.execLua(self.sysdir, "WIGInternal.lua")
         self.lua.execute('require("Wherigo")')
 
-        self.sources = [os.path.join(self.sysdir, "req.lua")]
+        self.sources = []
         for libdir in libdirs:
             for f in os.listdir(libdir):
-                if f.endswith(".lua") and os.path.realpath(os.path.join(libdir, f)) != os.path.realpath(mainfile):
+                if f.endswith(".lua") and os.path.realpath(os.path.join(libdir, f)) != os.path.realpath(mainfile[0]):
                     self.sources.append(os.path.join(libdir, f))
                     self.execLua(libdir, f)
 
@@ -54,7 +55,20 @@ class Compiler:
 
 
     def compile(self):
-        self.code = subprocess.check_output([self.luacPath, "-o", "-"] + self.sources)
+        if self.verbose:
+            print("Compiling Lua sources:")
+        cartfile = os.path.join(self.tmpdir, "cartridge.lua")
+        cart = open(cartfile, "w")
+        cart.write('require("Wherigo")\n')
+        for src in self.sources:
+            if self.verbose:
+                print("  " + src)
+            f = open(src, "r")
+            cart.write(f.read())
+            cart.write("\n")
+            f.close()
+        cart.close()
+        self.code = subprocess.check_output([self.luacPath, "-o", "-", cartfile])
 
 
     def obfuscate(self, obfKey):
@@ -142,7 +156,7 @@ class Compiler:
         self.writeStr(output, self.cartridge.Company)
         self.writeStr(output, self.cartridge.TargetDevice)
         
-        output.append(15)
+        output.extend(pack("<i", 15))
         output.extend(bytearray(15))
         
         pos = 9 + 6 * (self.mediaSet.size() + 1)
