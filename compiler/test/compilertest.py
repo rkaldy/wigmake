@@ -1,4 +1,4 @@
-import os, subprocess, testbase
+import os, subprocess, testbase, argparse
 from struct import unpack
 from compiler import Compiler
 
@@ -14,7 +14,7 @@ class CompilerTest(testbase.TestCase):
         self.assertEqual(comp.cartridge.str, "Hello world")
 
     def testObfuscate(self):
-        comp = Compiler("lua/obfuscate.lua", ["../.."], "obfkey")
+        comp = Compiler("lua/obfuscate.lua", ["../.."], [], "obfkey")
         self.assertEqual(comp.lua.globals().WP.PK, "obfkey")
         self.assertEqual(comp.cartridge.str, "příliš žluťoučký kůň")
 

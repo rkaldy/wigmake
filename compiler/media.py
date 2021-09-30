@@ -11,15 +11,15 @@ class Media:
         if len(ress) != 1:
             raise Exception("Invalid number of media resources: %i" % len(ress))
         res = ress[1]
-        filename = os.path.join(dir, res.Filename)
+        self.filename = os.path.join(dir, res.Filename)
         try:
             self.type = MediaTypes[res.Type]
-            with open(filename, "rb") as f:
+            with open(self.filename, "rb") as f:
                 self.data = f.read()
         except KeyError:
             raise Exception("Unknown media type: %s" % res.Type)
         except FileNotFoundError:
-            raise Exception("Media file not found: %s" % filename)
+            raise Exception("Media file not found: %s" % self.filename)
 
     def write(self, out):
         out.extend(pack("<bii", 1, self.type, len(self.data)))
@@ -33,7 +33,7 @@ class MediaSet:
             raise Exception("Invalid cartridge, no AllZObjects defined")
         for obj in cartridge.AllZObjects.values():
             if obj._classname == "ZMedia":
-                self.media[obj._id] = Media(dir, obj)
+                self.media[obj.ObjIndex] = Media(dir, obj)
 
     def size(self):
         return len(self.media)
@@ -43,7 +43,14 @@ class MediaSet:
         out.extend(bytearray(6 * (len(self.media) + 1)))
 
     def write(self, out):
-        for id, item in self.media.items():
-            pos = 9 + id*6
+        i = 1
+        for id, media in self.media.items():
+            pos = 9 + i * 6
             out[pos:pos+6] = pack("<Hi", id, len(out))
-            item.write(out) 
+            media.write(out) 
+            i += 1
+
+    def print(self):
+        print("Media:")
+        for id, media in self.media.items():
+            print("  %i: %s" % (id, media.filename))

@@ -1,4 +1,7 @@
-Env = {}
+Env = {
+	DeviceID = "wigmake"
+}
+
 WIGInternal = {}
 
 WIGInternal.LogMessage = function (a, b) end

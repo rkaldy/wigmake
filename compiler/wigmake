@@ -4,17 +4,19 @@ import sys, os, argparse
 from compiler import Compiler
 
 parser = argparse.ArgumentParser()
-parser.add_argument("-l", "--library", nargs="*", default=[], help="Additional directories with lua files necessary to build the cartridge")
 parser.add_argument("-g", "--gwc", help="GWC file (default: <mainfile directory>.gwc)")
+parser.add_argument("-l", "--library", nargs="*", default=[], help="Additional directories with lua files necessary to build the cartridge")
+parser.add_argument("-d", "--define", nargs="*", help="Arbitrary Lua code, put just before compiled sources.")
 parser.add_argument("-o", "--obfuscate", help="String obfuscation key. If not set, no obfuscation is made")
 parser.add_argument("-b", "--with-buildnr", action="store_true", help="Append build number to GWC filename")
-parser.add_argument("-d", "--luac-path", help="Path to luac. If not set, it is assumed luac is available in $PATH")
+parser.add_argument("-p", "--luac-path", help="Path to luac. If not set, it is assumed luac is available in $PATH")
+parser.add_argument("-t", "--target-device", help="Target device. Currently supported: OpenWIG, webwigo")
 parser.add_argument("-v", "--verbose", action="store_true", help="Show more output")
 parser.add_argument("mainfile", nargs=1)
 opts = parser.parse_args()
 
 try:
-    comp = Compiler(opts.mainfile, opts.library, opts.obfuscate, opts.luac_path, opts.verbose)
+    comp = Compiler(opts.mainfile[0], opts.library, opts.define, opts.obfuscate, opts.luac_path, opts.target_device, opts.verbose)
     comp.compile()
     output = comp.write()
 

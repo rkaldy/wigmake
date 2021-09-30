@@ -3,7 +3,7 @@ cart = {
 	Name = "Test",
 	StartingLocation = { latitude=50, longitude=16 },
 	AllZObjects = {{
-		_id = 1,
+		ObjIndex = 1,
 		_classname = "ZMedia",
 		Resources = {{
 			Type = "png", Filename = "media.png"

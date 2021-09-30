@@ -6,9 +6,9 @@ from struct import pack
 
 class Compiler:
 
-    def __init__(self, mainfile, libdirs = [], obfKey = None, luac_path = None, verbose = False):
-        self.mainfile = mainfile[0]
-        self.maindir = os.path.dirname(mainfile[0])
+    def __init__(self, mainfile, libdirs=[], defines=[], obfKey=None, luacPath=None, deviceId=None, verbose=False):
+        self.mainfile = mainfile
+        self.maindir = os.path.dirname(self.mainfile)
         self.sysdir = os.path.dirname(os.path.realpath(__file__))
         self.tmpdir = "/tmp/wigmake"
         try:
@@ -16,29 +16,40 @@ class Compiler:
         except FileExistsError:
             pass
         self.packagePath = 'package.path=package.path..";' + os.path.join(self.sysdir, "?.lua") + '"'
-        self.luacPath = luac_path or "luac"
+        self.luacPath = luacPath or "luac"
+        self.deviceId = deviceId 
         self.verbose = verbose
 
-        if obfKey != None:
+        if obfKey:
             self.obfuscate(obfKey)
         
+        self.initCode = 'require("Wherigo")\n'
+        if self.deviceId:
+            self.initCode += 'Env.DeviceID = "%s"\n' % self.deviceId
+        if defines:
+            for define in defines:
+                self.initCode += define + "\n"
+
         self.lua = lupa.LuaRuntime()
         self.lua.execute(self.packagePath)
         self.execLua(self.sysdir, "WIGInternal.lua")
-        self.lua.execute('require("Wherigo")')
-
+        self.lua.execute(self.initCode)
+        
         self.sources = []
         for libdir in libdirs:
             for f in os.listdir(libdir):
-                if f.endswith(".lua") and os.path.realpath(os.path.join(libdir, f)) != os.path.realpath(mainfile[0]):
+                if f.endswith(".lua") and os.path.realpath(os.path.join(libdir, f)) != os.path.realpath(mainfile):
                     self.sources.append(os.path.join(libdir, f))
                     self.execLua(libdir, f)
 
         self.sources.append(self.mainfile)
         self.cartridge = self.execLua("", self.mainfile)
         if not self.cartridge:
-            raise Exception("The main file %s must return an object of type Cartridge" % self.mainfile)
+            raise Exception("The main file %s must return an object of type Cartridge" % mainfile)
+        
         self.mediaSet = media.MediaSet(self.maindir, self.cartridge)
+        if self.verbose:
+            self.mediaSet.print()
 
 
     def execLua(self, dir, filename):
@@ -59,7 +70,7 @@ class Compiler:
             print("Compiling Lua sources:")
         cartfile = os.path.join(self.tmpdir, "cartridge.lua")
         cart = open(cartfile, "w")
-        cart.write('require("Wherigo")\n')
+        cart.write(self.initCode)
         for src in self.sources:
             if self.verbose:
                 print("  " + src)
