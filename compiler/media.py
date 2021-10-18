@@ -27,8 +27,9 @@ class Media:
 
 
 class MediaSet:
-    def __init__(self, dir, cartridge):
+    def __init__(self, dir, cartridge, deviceId):
         self.media = {}
+        self.deviceId = deviceId
         if not "AllZObjects" in cartridge:
             raise Exception("Invalid cartridge, no AllZObjects defined")
         for obj in cartridge.AllZObjects.values():
@@ -44,8 +45,12 @@ class MediaSet:
 
     def write(self, out):
         i = 1
-        for id, media in self.media.items():
+        for objId, media in self.media.items():
             pos = 9 + i * 6
+            if self.deviceId == "webwigo":
+                id = objId
+            else:
+                id = i
             out[pos:pos+6] = pack("<Hi", id, len(out))
             media.write(out) 
             i += 1

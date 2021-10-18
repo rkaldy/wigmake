@@ -6,7 +6,7 @@ from struct import pack
 
 class Compiler:
 
-    def __init__(self, mainfile, libdirs=[], defines=[], obfKey=None, luacPath=None, deviceId=None, verbose=False):
+    def __init__(self, mainfile, libdirs=[], config=[], obfKey=None, luacPath=None, deviceId=None, verbose=False):
         self.mainfile = mainfile
         self.maindir = os.path.dirname(self.mainfile)
         self.sysdir = os.path.dirname(os.path.realpath(__file__))
@@ -24,11 +24,13 @@ class Compiler:
             self.obfuscate(obfKey)
         
         self.initCode = 'require("Wherigo")\n'
+        self.initCode += "Config = {\n"
         if self.deviceId:
-            self.initCode += 'Env.DeviceID = "%s"\n' % self.deviceId
-        if defines:
-            for define in defines:
-                self.initCode += define + "\n"
+            self.initCode += '  DeviceID="%s",\n' % self.deviceId
+        if config:
+            for cfg in config:
+                self.initCode += "  " + cfg + ",\n"
+        self.initCode += "}\n"
 
         self.lua = lupa.LuaRuntime()
         self.lua.execute(self.packagePath)
@@ -47,7 +49,7 @@ class Compiler:
         if not self.cartridge:
             raise Exception("The main file %s must return an object of type Cartridge" % mainfile)
         
-        self.mediaSet = media.MediaSet(self.maindir, self.cartridge)
+        self.mediaSet = media.MediaSet(self.maindir, self.cartridge, self.deviceId)
         if self.verbose:
             self.mediaSet.print()
 
