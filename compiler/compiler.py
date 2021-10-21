@@ -60,12 +60,7 @@ class Compiler:
             try:
                 return self.lua.execute(f.read())
             except lupa._lupa.LuaError as e:
-                msg = str(e)
-                matcher = re.search('\\[string "<python>"\\]:([0-9]+): (.*)', msg)
-                if matcher:
-                    raise Exception("Lua error in %s, line %s: %s" % (filename, matcher.group(1), matcher.group(2)))
-                else:
-                    raise Exception("Lua error in %s: %s" % (filename, msg))
+                raise Exception("Lua error in %s: %s" % (filename, str(e)))
 
 
     def compile(self):
