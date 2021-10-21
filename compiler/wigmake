@@ -11,12 +11,13 @@ parser.add_argument("-o", "--obfuscate", help="String obfuscation key. If not se
 parser.add_argument("-b", "--with-buildnr", action="store_true", help="Append build number to GWC filename")
 parser.add_argument("-p", "--luac-path", help="Path to luac. If not set, it is assumed luac is available in $PATH")
 parser.add_argument("-t", "--target-device", help="Target device. Currently supported: OpenWIG, webwigo")
+parser.add_argument("-n", "--player-name", help="Player name, normally added by wherigo website.")
 parser.add_argument("-v", "--verbose", action="store_true", help="Show more output")
 parser.add_argument("mainfile", nargs=1)
 opts = parser.parse_args()
 
 try:
-    comp = Compiler(opts.mainfile[0], opts.library, opts.config, opts.obfuscate, opts.luac_path, opts.target_device, opts.verbose)
+    comp = Compiler(opts.mainfile[0], opts.library, opts.config, opts.obfuscate, opts.luac_path, opts.target_device, opts.player_name, opts.verbose)
     comp.compile()
     output = comp.write()
 

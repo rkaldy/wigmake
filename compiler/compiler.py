@@ -6,7 +6,7 @@ from struct import pack
 
 class Compiler:
 
-    def __init__(self, mainfile, libdirs=[], config=[], obfKey=None, luacPath=None, deviceId=None, verbose=False):
+    def __init__(self, mainfile, libdirs=[], config=[], obfKey=None, luacPath=None, deviceId=None, playerName="", verbose=False):
         self.mainfile = mainfile
         self.maindir = os.path.dirname(self.mainfile)
         self.sysdir = os.path.dirname(os.path.realpath(__file__))
@@ -18,6 +18,7 @@ class Compiler:
         self.packagePath = 'package.path=package.path..";' + os.path.join(self.sysdir, "?.lua") + '"'
         self.luacPath = luacPath or "luac"
         self.deviceId = deviceId 
+        self.playerName = playerName
         self.verbose = verbose
 
         if obfKey:
@@ -150,7 +151,8 @@ class Compiler:
         output.extend(pack("<h", self.cartridge.Poster._id if self.cartridge.Poster else -1))
         output.extend(pack("<h", self.cartridge.Icon._id if self.cartridge.Icon else -1))
         self.writeStr(output, self.cartridge.Activity)
-        output.extend(bytearray(9))
+        self.writeStr(output, self.playerName)
+        output.extend(bytearray(8))
         
         self.writeStr(output, self.cartridge.Name)
         self.writeStr(output, self.cartridge.Id)
