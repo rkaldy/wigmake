@@ -8,15 +8,20 @@ class CompilerTest(testbase.TestCase):
         comp = Compiler("lua/init.lua")
         self.assertEqual(len(comp.cartridge.AllZObjects), 2)
         self.assertEqual(comp.cartridge.item.func(), 1896)
+        self.assertEqual(comp.lua.globals().Config.TestMode, False)
 
     def testLibraries(self):
-        comp = Compiler("lua/lib.lua", ["lua/testLib1", "lua/testLib2"])
+        comp = Compiler("lua/lib.lua", libdirs=["lua/testLib1", "lua/testLib2"])
         self.assertEqual(comp.cartridge.str, "Hello world")
 
     def testObfuscate(self):
-        comp = Compiler("lua/obfuscate.lua", ["../.."], [], "obfkey")
+        comp = Compiler("lua/obfuscate.lua", libdirs=["../.."], obfKey="obfkey")
         self.assertEqual(comp.lua.globals().WP.PK, "obfkey")
         self.assertEqual(comp.cartridge.str, "příliš žluťoučký kůň")
+
+    def testTestMode(self):
+        comp = Compiler("lua/init.lua", libdirs=["../.."], testMode=True)
+        self.assertEqual(comp.lua.globals().Config.TestMode, True)
 
     def testBuildNr(self):
         try:

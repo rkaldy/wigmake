@@ -6,7 +6,7 @@ from struct import pack
 
 class Compiler:
 
-    def __init__(self, mainfile, libdirs=[], config=[], obfKey=None, luacPath=None, deviceId=None, playerName="", verbose=False):
+    def __init__(self, mainfile, libdirs=[], config=[], testMode=False, obfKey=None, luacPath=None, deviceId=None, playerName="", verbose=False):
         self.mainfile = mainfile
         self.maindir = os.path.dirname(self.mainfile)
         self.sysdir = os.path.dirname(os.path.realpath(__file__))
@@ -18,6 +18,7 @@ class Compiler:
         self.packagePath = 'package.path=package.path..";' + os.path.join(self.sysdir, "?.lua") + '"'
         self.luacPath = luacPath or "luac"
         self.deviceId = deviceId 
+        self.testMode = testMode
         self.playerName = playerName
         self.verbose = verbose
 
@@ -26,6 +27,7 @@ class Compiler:
         
         self.initCode = 'require("Wherigo")\n'
         self.initCode += "Config = {\n"
+        self.initCode += "  TestMode=" + ("true" if self.testMode else "false") + ",\n"
         if self.deviceId:
             self.initCode += '  DeviceID="%s",\n' % self.deviceId
         if config:
@@ -77,7 +79,7 @@ class Compiler:
             cart.write("\n")
             f.close()
         cart.close()
-        self.code = subprocess.check_output([self.luacPath, "-o", "-", cartfile])
+        self.code = subprocess.check_output([self.luacPath] + ([] if self.testMode else ["-s"]) + ["-o", "-", cartfile])
 
 
     def obfuscate(self, obfKey):
