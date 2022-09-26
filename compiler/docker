@@ -1,7 +1,0 @@
-#!/bin/bash
-CONT=`docker container ls -qf name=deb386`
-if [ -z "$CONT" ]; then
-	dbuild -c deb386 . -v `pwd`:/wigmake
-	CONT=`docker container ls -qf name=deb386`
-fi
-docker exec -itw /wigmake $CONT /bin/bash

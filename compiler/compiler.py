@@ -40,7 +40,8 @@ class Compiler:
         self.execLua(self.sysdir, "WIGInternal.lua")
         self.lua.execute(self.initCode)
         
-        self.sources = []
+        self.sources = [os.path.join(self.sysdir, "WP.lua")]
+        self.execLua(self.sysdir, "WP.lua")
         for libdir in libdirs:
             for f in os.listdir(libdir):
                 if f.endswith(".lua") and os.path.realpath(os.path.join(libdir, f)) != os.path.realpath(mainfile):
