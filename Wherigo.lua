@@ -517,7 +517,7 @@ for k,v in pairs(cartridge.AllZObjects) do print(k,v, v.ObjIndex, cartridge.AllZ
 --   @param event	Event name in Commands table, or Click for OnClick event
 --   @param id		Global id in AllZObjects table
 Wherigo._callback = function(event, id)
-	local t = cartridge.AllZObjects[id]
+	local t = Wherigo.Player.Cartridge.AllZObjects[id]
 	if event == "Click" then
 		if t.OnClick then
 			Wherigo.LogMessage(t._classname .. " <" .. t.Name .. "> ZCommand: On" .. event .. " START")
@@ -1430,14 +1430,14 @@ function Wherigo.Zone.new(cartridge)
 			self._ymin = self.Points[1].latitude
 			self._ymax = self.Points[1].latitude
 			for k,v in pairs(self.Points) do
-				print(v.longitude, v.latitude)
+				--print(v.longitude, v.latitude)
 				if v.longitude < self._xmin then
 					self._xmin = v.longitude
 				elseif v.longitude > self._xmax then
 					self._xmax = v.longitude
 					end
 				if v.latitude < self._ymin then
-					self._ymin = v.longitude
+					self._ymin = v.latitude
 				elseif v.latitude > self._ymax then
 					self._ymax = v.latitude
 					end
