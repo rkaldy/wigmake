@@ -15,12 +15,12 @@ class CompilerTest(testbase.TestCase):
         self.assertEqual(comp.cartridge.str, "Hello world")
 
     def testObfuscate(self):
-        comp = Compiler("lua/obfuscate.lua", libdirs=["../.."], obfKey="obfkey")
+        comp = Compiler("lua/obfuscate.lua", obfKey="obfkey")
         self.assertEqual(comp.lua.globals().WP.PK, "obfkey")
         self.assertEqual(comp.cartridge.str, "příliš žluťoučký kůň")
 
     def testTestMode(self):
-        comp = Compiler("lua/init.lua", libdirs=["../.."], testMode=True)
+        comp = Compiler("lua/init.lua", testMode=True)
         self.assertEqual(comp.lua.globals().Config.TestMode, True)
 
     def testBuildNr(self):

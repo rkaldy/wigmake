@@ -26,6 +26,7 @@ class Compiler:
             self.obfuscate(obfKey)
         
         self.initCode = 'require("Wherigo")\n'
+        self.initCode += 'require("WP")\n'
         self.initCode += "Config = {\n"
         self.initCode += "  TestMode=" + ("true" if self.testMode else "false") + ",\n"
         if self.deviceId:
