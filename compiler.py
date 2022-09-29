@@ -98,7 +98,10 @@ class Compiler:
                 j = 0
                 while data[i] != '"':
                     c = ord(data[i])
-                    if c >= 32  and c <= 126:
+                    if data[i] == '\\' and data[i+1] == 'n':
+                        target.write("\\n")
+                        i += 1
+                    elif c >= 32 and c <= 126:
                         e = ord(obfKey[j % len(obfKey)]) 
                         d = (c - 32 + e) % 95 + 32
                         if d == ord('"') or d == ord('\\') or d == ord('&') or d == ord('<') or d == ord('>'):

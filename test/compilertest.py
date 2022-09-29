@@ -17,7 +17,7 @@ class CompilerTest(testbase.TestCase):
     def testObfuscate(self):
         comp = Compiler("lua/obfuscate.lua", obfKey="obfkey")
         self.assertEqual(comp.lua.globals().WP.PK, "obfkey")
-        self.assertEqual(comp.cartridge.str, "příliš žluťoučký kůň")
+        self.assertEqual(comp.cartridge.str, "příliš žluťoučký\nkůň")
 
     def testTestMode(self):
         comp = Compiler("lua/init.lua", testMode=True)
