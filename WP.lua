@@ -139,10 +139,10 @@ end
 -- @param enabled 	if False, the command disabled
 --
 function WP.ZCommand(text, enabled)
-	local cmd = Wherigo.ZCommand({Id=WP.guid(), Text=text, CmdWith=WP.COMMAND_DEFAULTS.CmdWith, Enabled=WP.COMMAND_DEFAULTS.Enabled})
-	if enabled ~= nil then
-		cmd.Enabled = enabled
+	if enabled == nil then
+		enabled = WP.COMMAND_DEFAULTS.Enabled
 	end
+	local cmd = Wherigo.ZCommand({Id=WP.guid(), Text=text, CmdWith=WP.COMMAND_DEFAULTS.CmdWith, Enabled=enabled})
 	cmd.Custom = WP.COMMAND_DEFAULTS.Custom
 	return cmd
 end
