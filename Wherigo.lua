@@ -9,6 +9,11 @@
 --   will not look for library all over the filesystem
 package.loaded['Wherigo'] = 1
 
+-- workaround for compatibility between Lua 5.1 and newer
+if math.atan2 == nil then
+	math.atan2 = math.atan
+end
+
 -- Variable to show more than normal player should view (hidden zones)
 DEBUG = false
 
